@@ -23,6 +23,7 @@ export default function AuthPage({ mode }) {
   const [busy, setBusy] = useState(false);
   const [show, setShow] = useState(false);
   const [demoOn, setDemoOn] = useState(false);
+
   useEffect(() => {
     fetch("/api/health")
       .then((r) => r.json())
@@ -31,6 +32,7 @@ export default function AuthPage({ mode }) {
       })
       .catch(() => {});
   }, []);
+
   async function tryDemo() {
     setErr("");
     setBusy(true);
@@ -43,6 +45,7 @@ export default function AuthPage({ mode }) {
       setBusy(false);
     }
   }
+
   async function skipForNow() {
     setErr("");
     setBusy(true);
@@ -55,6 +58,7 @@ export default function AuthPage({ mode }) {
       setBusy(false);
     }
   }
+
   const isReg = mode === "register";
   useTitle(isReg ? "Create account" : "Sign in");
   const sc = strength(f.password);
@@ -73,6 +77,7 @@ export default function AuthPage({ mode }) {
       setBusy(false);
     }
   }
+
   return (
     <div className="auth">
       <aside className="auth-side">
@@ -82,10 +87,7 @@ export default function AuthPage({ mode }) {
         </Link>
         <h2>Pick up where your last agent left off.</h2>
         <ul>
-          <li>
-            {MODULE_WORD[0].toUpperCase() + MODULE_WORD.slice(1)} modules behind one
-            login
-          </li>
+          <li>{MODULE_WORD[0].toUpperCase() + MODULE_WORD.slice(1)} modules behind one login</li>
           <li>A memory every agent reads</li>
           <li>Search across your PDFs, docs and repos</li>
         </ul>
@@ -167,35 +169,22 @@ export default function AuthPage({ mode }) {
                 </small>
               </div>
             )}
-            {isReg && !f.password && (
-              <small className="muted">At least 8 characters.</small>
-            )}
+            {isReg && !f.password && <small className="muted">At least 8 characters.</small>}
           </label>
           <button className="btn primary lg block" disabled={busy}>
             {busy ? "Please wait…" : isReg ? "Create account" : "Sign in"}
           </button>
           {demoOn && (
-            <button
-              type="button"
-              className="btn block"
-              disabled={busy}
-              onClick={tryDemo}
-            >
+            <button type="button" className="btn block" disabled={busy} onClick={tryDemo}>
               Try the demo with sample data
             </button>
           )}
           <div className="skip-login">
-            <button
-              type="button"
-              className="btn ghost block"
-              disabled={busy}
-              onClick={skipForNow}
-            >
+            <button type="button" className="btn ghost block" disabled={busy} onClick={skipForNow}>
               Skip for now
             </button>
             <small className="muted">
-              Opens the workspace without an account. If guest sign-in is
-              unavailable, a view-only preview opens instead.
+              Opens the workspace without an account. If guest sign-in is unavailable, a view-only preview opens instead.
             </small>
           </div>
           <div className="small muted">

@@ -1,0 +1,38 @@
+name: Dependency audit diagnostics
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Capture audit before remediation
+        run: npm audit --json > audit-before.json || true
+      - name: Apply non-breaking dependency remediations
+        continue-on-error: true
+        run: npm audit fix --package-lock-only
+      - name: Validate regenerated lockfile
+        continue-on-error: true
+        run: npm ci
+      - name: Capture audit after remediation
+        run: npm audit --json > audit-after.json || true
+      - name: Upload lockfile and audit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ad-os-dependency-audit
+          path: |
+            package-lock.json
+            audit-before.json
+            audit-after.json
+          if-no-files-found: warn
+          retention-days: 3

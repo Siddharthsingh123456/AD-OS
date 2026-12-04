@@ -19,7 +19,7 @@ jobs:
       - name: Install current lockfile
         run: npm ci
       - name: Capture current audit report
-        run: npm audit --json > audit-before.json || true
+        run: npm audit --json > "$RUNNER_TEMP/audit-before.json" || true
       - name: Apply non-breaking security updates
         run: npm audit fix --package-lock-only
       - name: Install and validate updated lockfile
@@ -39,17 +39,15 @@ jobs:
       - name: Verify dependency audit
         run: npm audit --audit-level=high
       - name: Capture clean audit report
-        run: npm audit --json > audit-after.json
-      - name: Upload audit reports and lockfile
+        run: npm audit --json > "$RUNNER_TEMP/audit-after.json"
+      - name: Print clean audit summary
+        run: node -e "const a = require(process.env.RUNNER_TEMP + '/audit-after.json'); console.log(a.metadata.vulnerabilities)"
+      - name: Upload validated lockfile
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ad-os-validated-dependencies
-          path: |
-            package-lock.json
-            audit-before.json
-            audit-after.json
-          if-no-files-found: warn
+          name: ad-os-validated-lockfile
+          path: package-lock.json
           retention-days: 3
       - name: Commit validated lockfile and formatting fix
         run: |

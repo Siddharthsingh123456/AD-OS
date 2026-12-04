@@ -1,38 +1,66 @@
-name: Dependency audit diagnostics
+name: Validate and repair AD-OS
 on:
   push:
     branches: [main]
 permissions:
-  contents: read
+  contents: write
+  actions: write
 jobs:
-  audit:
+  repair:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: true
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
-      - name: Install locked dependencies
+      - name: Install current lockfile
         run: npm ci
-      - name: Capture audit before remediation
+      - name: Capture current audit report
         run: npm audit --json > audit-before.json || true
-      - name: Apply non-breaking dependency remediations
-        continue-on-error: true
+      - name: Apply non-breaking security updates
         run: npm audit fix --package-lock-only
-      - name: Validate regenerated lockfile
-        continue-on-error: true
+      - name: Install and validate updated lockfile
         run: npm ci
-      - name: Capture audit after remediation
-        run: npm audit --json > audit-after.json || true
-      - name: Upload lockfile and audit reports
+      - name: Format the auth page with the repository Prettier version
+        run: npx prettier --write client/src/pages/site/AuthPage.jsx
+      - name: Lint
+        run: npm run lint
+      - name: Check formatting
+        run: npm run format:check
+      - name: Run unit tests
+        run: npm test
+      - name: Run coverage tests
+        run: npm run test:coverage
+      - name: Build production frontend
+        run: npm run build
+      - name: Verify dependency audit
+        run: npm audit --audit-level=high
+      - name: Capture clean audit report
+        run: npm audit --json > audit-after.json
+      - name: Upload audit reports and lockfile
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ad-os-dependency-audit
+          name: ad-os-validated-dependencies
           path: |
             package-lock.json
             audit-before.json
             audit-after.json
           if-no-files-found: warn
           retention-days: 3
+      - name: Commit validated lockfile and formatting fix
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json client/src/pages/site/AuthPage.jsx
+          if ! git diff --cached --quiet; then
+            git commit -m "fix: resolve dependency advisories and format auth page"
+            git push origin HEAD:main
+          fi
+      - name: Dispatch full CI on repaired main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST repos/Siddharthsingh123456/AD-OS/actions/workflows/ci.yml/dispatches -f ref=main

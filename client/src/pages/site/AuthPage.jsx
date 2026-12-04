@@ -101,9 +101,7 @@ export default function AuthPage({ mode }) {
           <div>
             <h1>{isReg ? "Create your account" : "Welcome back"}</h1>
             <p className="muted">
-              {isReg
-                ? "The first account on a new deployment becomes the admin."
-                : "Sign in to your workspace."}
+              {isReg ? "The first account on a new deployment becomes the admin." : "Sign in to your workspace."}
             </p>
           </div>
           {err && (
@@ -184,7 +182,8 @@ export default function AuthPage({ mode }) {
               Skip for now
             </button>
             <small className="muted">
-              Opens the workspace without an account. If guest sign-in is unavailable, a view-only preview opens instead.
+              Opens the workspace without an account. If guest sign-in is unavailable, a view-only preview opens
+              instead.
             </small>
           </div>
           <div className="small muted">
